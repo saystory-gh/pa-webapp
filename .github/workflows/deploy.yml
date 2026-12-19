@@ -1,0 +1,31 @@
+name: Auto Deploy to Google Apps Script
+
+on:
+  push:
+    branches:
+      - main # ทำงานอัตโนมัติทุกครั้งที่มีการ Push ไปที่ branch main
+    paths:
+      - 'backend/**' # จะรันเฉพาะเมื่อมีไฟล์ในโฟลเดอร์ backend เปลี่ยนแปลง
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install clasp
+        run: npm install -g @google/clasp
+
+      - name: Authenticate clasp using Secret
+        run: echo '${{ secrets.CLASPRC_JSON }}' > ~/.clasprc.json
+
+      - name: Push code to Google Apps Script
+        working-directory: ./backend
+        run: clasp push --force
